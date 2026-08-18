@@ -22,6 +22,10 @@ const TILE_COUNT = 10;          // 10x10 grid = 100 tiles
 const TILE_SIZE = vec2(2, 2);   // size of each tile
 const CHANGE_INTERVAL = 7;      // seconds between color changes
 
+// Scene state
+let currentScene: 'title' | 'game' = 'title';
+let tiles: Array<GreyTile> = []
+
 class GreyTile extends EngineObject
 {
     timer: any;
@@ -29,7 +33,7 @@ class GreyTile extends EngineObject
     constructor(gridX:any , gridY:any) {
         // position centered on screen
         const pos = vec2(
-            gridX * TILE_SIZE.x - (TILE_COUNT * TILE_SIZE.x) / 2 + TILE_SIZE.x / 2,
+            gridX * TILE_SIZE.x - (TILE_COUNT * TILE_SIZE.x),
             gridY * TILE_SIZE.y - (TILE_COUNT * TILE_SIZE.y) / 2 + TILE_SIZE.y / 2
         );
 
@@ -94,44 +98,82 @@ function drawDaTitle() {
 function drawDaStartButton() {
   const buttonSize = new Vector2(3, 2);
   const buttonPos = new Vector2(mainCanvasSize.x / 2, mainCanvasSize.y * (3/4));
-  const topLeft = screenToWorld(buttonPos)
+  const buttonWorldCenter = screenToWorld(buttonPos)
 
   // Button background
-  drawRect(topLeft, buttonSize, new Color(0.5, 0.5, 0.5));
+  drawRect(buttonWorldCenter, buttonSize, new Color(0.5, 0.5, 0.5));
 
   // Button border
-  drawRect(topLeft, buttonSize, new Color(0.2, 0.1, 0.05), 0, false);
+  drawRect(buttonWorldCenter, buttonSize, new Color(0.2, 0.1, 0.05), 0, false);
 
   // Button text
-  drawTextScreen('START', buttonPos.add(new Vector2(0, 5)), 20, new Color(1, 1, 1));
+  drawTextScreen('START', buttonPos.add(new Vector2(0, 4.5)), 20, new Color(1, 1, 1));
 
   // Check click
   if (
     mouseIsDown(0) &&
-    mousePos.x >= topLeft.x &&
-    mousePos.x <= topLeft.x + buttonSize.x &&
-    mousePos.y >= topLeft.y &&
-    mousePos.y <= topLeft.y + buttonSize.y
+    mousePos.x <= buttonWorldCenter.x + buttonSize.x/2 &&
+    mousePos.x >= buttonWorldCenter.x - buttonSize.x/2 &&
+    mousePos.y <= buttonWorldCenter.y + buttonSize.y/2 &&
+    mousePos.y >= buttonWorldCenter.y - buttonSize.y/2
   ) {
-    // idk
+    currentScene = 'game';
+    tiles.forEach((tile) => tile.destroy())
   }
 }
 
-function gameInit() {
+function drawHelloWorldScene() {
+  // Clear the screen with a blank color
+  drawRect(vec2(0, 0), vec2(mainCanvasSize.x, mainCanvasSize.y), new Color(0, 0, 0));
 
-    // disable physics damping/collision for background tiles
-    for (let x = 0; x < TILE_COUNT; x++)
-    for (let y = 0; y < TILE_COUNT; y++)
-        new GreyTile(x, y);
+  // Draw "Hello World" in the center
+  const text = 'Hello World';
+  const size = 40;
+  const font = fontDefault;
 
+  // Measure total width so we can center the text
+  drawContext.font = size + 'px ' + font;
+  const totalWidth = drawContext.measureText(text).width;
+
+  const x = mainCanvasSize.x / 2 - totalWidth / 2;
+  const y = mainCanvasSize.y / 2;
+
+  drawTextScreen(text, new Vector2(x, y), size, new Color(1, 1, 1));
 }
-function gameUpdate() {}
+
+function gameInit() {
+    // Initialize background tiles
+    for (let x = 0; x < 20; x++) {
+        for (let y = 0; y < 10; y++) {
+            tiles.push(new GreyTile(x, y));
+        }
+    }
+}
+
+function gameUpdate() {
+  // Update logic based on current scene
+  if (currentScene === 'game') {
+    // Optional: Add any update logic for the hello world scene here
+  }
+}
+
 function gameUpdatePost() {}
 function gameRender() {
+  // Render based on current scene
+  if (currentScene === 'title') {
+    // Render title scene
+  } else if (currentScene === 'game') {
+    // Render hello world scene
+    drawHelloWorldScene();
+  }
 }
+
 function gameRenderPost() {
-  drawDaTitle()
-  drawDaStartButton()
+  if (currentScene === 'title') {
+    drawDaTitle();
+    drawDaStartButton();
+  }
+  // No post-rendering needed for hello world scene
 }
 
 engineInit(gameInit, gameUpdate, gameUpdatePost, gameRender, gameRenderPost);
