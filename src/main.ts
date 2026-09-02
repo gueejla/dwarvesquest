@@ -26,6 +26,11 @@ const CHANGE_INTERVAL = 7;      // seconds between color changes
 let currentScene: 'title' | 'game' = 'title';
 let tiles: Array<GreyTile> = []
 
+
+let startButtonSize = new Vector2(1, 1);
+let startButtonScreen = new Vector2(1, 1);
+let startByttonWorld = new Vector2(1, 1);
+
 class GreyTile extends EngineObject
 {
     timer: any;
@@ -62,7 +67,9 @@ class GreyTile extends EngineObject
     }
 }
 
-function drawDaTitle() {
+const title: any[] = []
+
+function initDaTitle() {
   const text = 'Welcome to Dwarves Quest!!!';
   const size = 40;
   const font = fontDefault;
@@ -90,36 +97,27 @@ function drawDaTitle() {
     const charWidth = drawContext.measureText(char).width;
     const pos = new Vector2(x + charWidth / 2, y);
     const color = brownShades[i % brownShades.length];
-    drawTextScreen(char, pos, size, color);
+    title.push([char, pos, size, color]);
     x += charWidth;
   }
 }
 
+function drawDaTitle() {
+  for (const titleChar of title) {
+    drawTextScreen(titleChar[0], titleChar[1], titleChar[2], titleChar[3])
+  }
+}
+
 function drawDaStartButton() {
-  const buttonSize = new Vector2(3, 2);
-  const buttonPos = new Vector2(mainCanvasSize.x / 2, mainCanvasSize.y * (3/4));
-  const buttonWorldCenter = screenToWorld(buttonPos)
 
   // Button background
-  drawRect(buttonWorldCenter, buttonSize, new Color(0.5, 0.5, 0.5));
+  drawRect(startByttonWorld, startButtonSize, new Color(0.5, 0.5, 0.5));
 
   // Button border
-  drawRect(buttonWorldCenter, buttonSize, new Color(0.2, 0.1, 0.05), 0, false);
+  drawRect(startByttonWorld, startButtonSize, new Color(0.2, 0.1, 0.05), 0, false);
 
   // Button text
-  drawTextScreen('START', buttonPos.add(new Vector2(0, 4.5)), 20, new Color(1, 1, 1));
-
-  // Check click
-  if (
-    mouseIsDown(0) &&
-    mousePos.x <= buttonWorldCenter.x + buttonSize.x/2 &&
-    mousePos.x >= buttonWorldCenter.x - buttonSize.x/2 &&
-    mousePos.y <= buttonWorldCenter.y + buttonSize.y/2 &&
-    mousePos.y >= buttonWorldCenter.y - buttonSize.y/2
-  ) {
-    currentScene = 'game';
-    tiles.forEach((tile) => tile.destroy())
-  }
+  drawTextScreen('START', startButtonScreen.add(new Vector2(0, 4.5)), 20, new Color(1, 1, 1));
 }
 
 function drawHelloWorldScene() {
@@ -142,38 +140,53 @@ function drawHelloWorldScene() {
 }
 
 function gameInit() {
-    // Initialize background tiles
-    for (let x = 0; x < 20; x++) {
-        for (let y = 0; y < 10; y++) {
-            tiles.push(new GreyTile(x, y));
-        }
-    }
+  // Initialize background tiles
+  for (let x = 0; x < 20; x++) {
+      for (let y = 0; y < 10; y++) {
+          tiles.push(new GreyTile(x, y));
+      }
+  }
+  initDaTitle();
+
+  startButtonSize = new Vector2(3, 2);
+  startButtonScreen = new Vector2(mainCanvasSize.x / 2, mainCanvasSize.y * (3/4));
+  startByttonWorld = screenToWorld(startButtonScreen)
 }
 
 function gameUpdate() {
   // Update logic based on current scene
   if (currentScene === 'game') {
     // Optional: Add any update logic for the hello world scene here
+  } else {
+    // Check click
+    if (
+      mouseIsDown(0) &&
+      mousePos.x <= startByttonWorld.x + startButtonSize.x/2 &&
+      mousePos.x >= startByttonWorld.x - startButtonSize.x/2 &&
+      mousePos.y <= startByttonWorld.y + startButtonSize.y/2 &&
+      mousePos.y >= startByttonWorld.y - startButtonSize.y/2
+    ) {
+      currentScene = 'game';
+      tiles.forEach((tile) => tile.destroy())
+    }
   }
 }
 
-function gameUpdatePost() {}
+function gameUpdatePost() {
+
+}
+
 function gameRender() {
-  // Render based on current scene
-  if (currentScene === 'title') {
-    // Render title scene
-  } else if (currentScene === 'game') {
-    // Render hello world scene
-    drawHelloWorldScene();
-  }
+
 }
 
 function gameRenderPost() {
   if (currentScene === 'title') {
     drawDaTitle();
     drawDaStartButton();
+  } else if (currentScene === 'game') {
+    drawHelloWorldScene();
   }
-  // No post-rendering needed for hello world scene
 }
 
 engineInit(gameInit, gameUpdate, gameUpdatePost, gameRender, gameRenderPost);
