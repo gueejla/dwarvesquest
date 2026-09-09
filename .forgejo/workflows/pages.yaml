@@ -10,6 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: |
+          npm i
           npm run build
           cp dist/* _site/
       - if: ${{ forgejo.event_name == 'push' && forgejo.event.ref == 'refs/heads/main' }}
