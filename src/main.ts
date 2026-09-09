@@ -50,7 +50,7 @@ class GreyTile extends EngineObject
 
     randomGrey()
     {
-        const lightness = rand(0, 0.2);
+        const lightness = rand(0.3, 0.7);
         return hsl(0, 0, lightness);
     }
 
@@ -74,7 +74,7 @@ function initDaTitle() {
   const size = 40;
   const font = fontDefault;
   const brownShades = [
-    new Color(0.24, 0.15, 0.14), // dark chocolate
+    new Color(0.32, 0.21, 0.20), // dark chocolate
     new Color(0.36, 0.25, 0.22), // medium brown
     new Color(0.48, 0.34, 0.28), // milk chocolate
     new Color(0.55, 0.27, 0.07), // saddle brown
