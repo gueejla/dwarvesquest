@@ -1,6 +1,20 @@
-on: [push]
+name: Deploy da app
+
+on:
+  push:
+    branches: [main]
+
 jobs:
-  test:
+  publish:
     runs-on: codeberg-tiny
     steps:
-      - run: echo All good!
+      - uses: actions/checkout@v7
+      - run: |
+          npm run build
+          cp dist/* _site/
+      - if: ${{ forgejo.event_name == 'push' && forgejo.event.ref == 'refs/heads/main' }}
+        uses: actions/git-pages@v2
+        with:
+          site: https://${{ forgejo.event.repository.owner.username }}.codeberg.page/${{ forgejo.event.repository.name }}/
+          token: ${{ forgejo.token }}
+          source: _site/
