@@ -12,7 +12,7 @@ jobs:
       - run: |
           npm i
           npm run build
-          cp dist/* _site/
+          cp -r dist/* _site/
       - if: ${{ forgejo.event_name == 'push' && forgejo.event.ref == 'refs/heads/main' }}
         uses: actions/git-pages@v2
         with:
