@@ -25,7 +25,7 @@ let tiles: Array<GreyTile> = []
 let startButtonSize = new Vector2(1, 1);
 let startButtonScreen = new Vector2(1, 1);
 let startByttonWorld = new Vector2(1, 1);
-let currentScene = 'title'
+let currentScene: 'title' | 'game' = 'title'
 
 class GreyTile extends EngineObject
 {
