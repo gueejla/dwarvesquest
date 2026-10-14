@@ -16,9 +16,10 @@ import {
   timeDelta
 } from 'littlejsengine'
 
-const TILE_COUNT = 10;          // 10x10 grid = 100 tiles
-const TILE_SIZE = vec2(2, 2);   // size of each tile
-const CHANGE_INTERVAL = 7;      // seconds between color changes
+const TILE_COUNT_X = 20;          
+const TILE_COUNT_Y = 10;          // 20x10 grid to cover screen with mining effect
+const TILE_SIZE = vec2(3, 3);   
+const CHANGE_INTERVAL = 10;      // seconds between color changes
 const title: any[] = []
 
 let tiles: Array<GreyTile> = []
@@ -34,8 +35,8 @@ class GreyTile extends EngineObject
     constructor(gridX:any , gridY:any) {
         // position centered on screen
         const pos = vec2(
-            gridX * TILE_SIZE.x - (TILE_COUNT * TILE_SIZE.x),
-            gridY * TILE_SIZE.y - (TILE_COUNT * TILE_SIZE.y) / 2 + TILE_SIZE.y / 2
+            gridX * TILE_SIZE.x - (TILE_COUNT_X * TILE_SIZE.x)/2,
+            gridY * TILE_SIZE.y - (TILE_COUNT_Y * TILE_SIZE.y)/2
         );
 
         super(pos, TILE_SIZE);
@@ -108,11 +109,11 @@ export function drawDaTitle() {
 
 export function drawDaStartButton() {
 
-  // Button background
-  drawRect(startByttonWorld, startButtonSize, new Color(0.5, 0.5, 0.5));
-
   // Button border
-  drawRect(startByttonWorld, startButtonSize, new Color(0.2, 0.1, 0.05), 0, false);
+  drawRect(startByttonWorld, startButtonSize.add(new Vector2(0.2, 0.2)), new Color(0.2, 0.1, 0.05));
+
+  // Button background
+  drawRect(startByttonWorld, startButtonSize, new Color(0.55, 0.43, 0.39));
 
   // Button text
   drawTextScreen('START', startButtonScreen.add(new Vector2(0, 4.5)), 20, new Color(1, 1, 1));
@@ -120,8 +121,8 @@ export function drawDaStartButton() {
 
 export function initDaTiles() {
   // Initialize background tiles
-  for (let x = 0; x < 20; x++) {
-      for (let y = 0; y < 10; y++) {
+  for (let x = 0; x < TILE_COUNT_X; x++) {
+      for (let y = 0; y < TILE_COUNT_Y; y++) {
           tiles.push(new GreyTile(x, y));
       }
   }
